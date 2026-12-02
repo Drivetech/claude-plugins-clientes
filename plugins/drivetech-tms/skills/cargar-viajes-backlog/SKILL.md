@@ -228,8 +228,17 @@ están en `procesados/`, o sin el sufijo de cargado, etc.).
 su `spec_md`: ahí está el formato de la solicitud, el mapeo campo por campo, las
 constantes de esa operación, las reglas de asignación y las de comunicación.
 
-Sea cual sea el mandante, estas cuatro cosas **no cambian**:
+Sea cual sea el mandante, estas cinco cosas **no cambian**:
 
+- **Cada viaje lleva su `mandante`: el `slug` del perfil que estás usando.**
+  Siempre, en todos los viajes, aunque el `spec_md` no lo diga. El mandante es un
+  dato del viaje: con él la plataforma elige la ruta (y su tarifa) cuando hay
+  rutas iguales para distintos mandantes, y con él se filtran después el estado,
+  el reporte y el análisis. En las cuentas donde el mandante define la ruta es
+  **obligatorio** y un viaje sin él no se carga. **No lo saques** del grupo de
+  vehículos, de una etiqueta ni del `client`: el grupo y las etiquetas son cómo
+  cada empresa organiza su flota (por área, por turno, lo que quiera) y el
+  `client` es el **destino** del viaje, no el mandante.
 - **`code` es la llave de idempotencia.** Es lo que hace que reprocesar la misma
   solicitud (correo o archivo) no duplique. Mándalo tal cual viene, sin normalizar
   ni "arreglar".
@@ -241,7 +250,7 @@ Sea cual sea el mandante, estas cuatro cosas **no cambian**:
   no la cargues: pregunta. **Si el mandante no usa características** —flota
   homogénea, no se clasifica por tipo— entonces `skills_required` va vacío y así
   corresponde: no preguntes ni inventes una. Lo dice su especificación.
-- **Nunca inventes** un cliente, origen, tipo o grupo. Ante duda,
+- **Nunca inventes** un cliente, origen, tipo o mandante. Ante duda,
   `get_tms_catalog`; si no aparece en ningún catálogo, pregunta. Si el token que no
   reconoces **hace match con una característica** (`vehicle_skills`), es
   `skills_required`, no una duda.
@@ -310,7 +319,15 @@ Interpreta cada respuesta por canasta:
 - **would_create** — (solo en la simulación) lo que se cargaría al confirmar.
 - **created** — cargados. Cuéntalos.
 - **needs_clarification** — nombre ambiguo o no encontrado (trae candidatos).
-  No se cargaron: resuélvelos con `get_tms_catalog` o pregúntale al usuario.
+  No se cargaron: resuélvelos con `get_tms_catalog` o pregúntale al usuario. Dos
+  casos que no se resuelven con el catálogo:
+  - `field="mandante"` → al viaje le falta el mandante o no calzó. Va el `slug`
+    del perfil que estás usando; si ya lo mandaste y aun así vuelve, revisa el
+    slug contra `get_backlog_settings`.
+  - `field="route"` con `route_id` → la única ruta de ese tramo **no tiene
+    mandante**. No lo resuelves tú ni cambias el mandante del viaje para que
+    pase: dile al usuario que a la ruta \<origen\> → \<destino\> le falta el
+    mandante, que se lo asigne en el gestor de rutas, y después simula de nuevo.
 - **already_loaded** — la guía (`code`) ya existe → **NO la ignores**. Ver 5.1.
 - **errors** — rechazo del sistema. Muestra el detalle y ofrece reintentar ese
   viaje corregido.
@@ -416,7 +433,7 @@ mandante que la pase a llevar.
 operaciones donde la flota es homogénea y no se clasifica por tipo de vehículo:
 ahí `skills_required` viene **vacío y está bien**. No lo trates como un dato
 faltante, no preguntes por él y no inventes una característica. Con
-`skills_required` vacío **cualquier vehículo de la faena califica**, y el reparto
+`skills_required` vacío **cualquier vehículo disponible califica**, y el reparto
 lo decide únicamente el criterio del mandante.
 
 Si esa operación **sí** usa características, su especificación lo dice. Ante la
@@ -440,8 +457,12 @@ Saca el historial reciente (sin hitos, que acá no aportan):
 
 ```
 get_trip_status(date=<hace 5-7 días>, date_to=<ayer>,
-                group_name=<faena>, include_timestamps=False)
+                mandante=<slug>, include_timestamps=False)
 ```
+
+El historial es **del mandante**, no de un grupo: un conductor que le hizo viajes
+a este mandante cuenta aunque su vehículo esté en otro grupo o haya venido de
+apoyo.
 
 Arma la matriz **conductor × destino** con la fecha de la última vez. Asigna
 prefiriendo, para cada viaje, al conductor que **hace más tiempo (o nunca) no va
@@ -458,13 +479,20 @@ que se propuso, porque las asignaciones cambian durante el día.
 
 ### 6.2 · Elegir vehículo, conductor y hora de carga
 
-1. **Recursos:** `get_assignable_resources(code=<code>)` — vehículos y conductores
-   de la faena para esa fecha, en una sola llamada. Cada candidato trae su
+1. **Recursos:** `get_assignable_resources(code=<code>)` — los vehículos y
+   conductores que el usuario tiene a su cargo para esa fecha, en una sola llamada,
+   ordenados con los que cumplen los requisitos del viaje primero. Cada candidato trae su
    **`agenda`** del día (los viajes que ya tiene, para **no pisarle la hora**) y el
    **`conductor_habitual`** del vehículo cuando existe. Llámala **sin `search`**
    para ver la dotación completa. Ojo:
-   - Los **ocupados no se esconden** — en una faena chica un conductor hace varios
-     viajes al día; usa la `agenda` para no solaparlo.
+   - **No hay "faena" ni grupo que limite el pool.** Un camión puede servir a
+     varios mandantes (turno de día y de noche, apoyos, reemplazos por panne): si
+     cumple los requisitos y tiene la hora libre, es candidato. Cada vehículo trae
+     sus **`etiquetas`**: son solo informativas —cada empresa las usa a su
+     manera—, así que muéstralas pero no filtres ni elijas por ellas, salvo que el
+     `spec_md` del mandante diga explícitamente cómo pesan.
+   - Los **ocupados no se esconden** — un conductor puede hacer varios viajes al
+     día; usa la `agenda` para no solaparlo.
    - Si la cuenta valida **tipos de vehículo**, las **rampas/trailers vienen en una
      lista aparte** (`trailers`) y los tractos vienen marcados con
      **`requiere_trailer`**.
@@ -487,12 +515,17 @@ que se propuso, porque las asignaciones cambian durante el día.
 4. **Asigna:** `assign_backlog_trip(code, vehicle, driver, [trailer], [copilot],
    [load_datetime])`. `vehicle`/`driver` pueden ir como patente, nombre, RUT o id;
    la tool los resuelve, y si hay **ambigüedad devuelve candidatos** → pregunta, no
-   adivines. Maneja los tres bloqueos que la tool puede pedir confirmar:
-   - **Otra faena** → confirma con el usuario y reintenta con `confirm_other_group=true`.
+   adivines. Maneja lo que la tool puede pedir confirmar o rechazar:
    - **Carga atrasada** (el slot llega tarde y la cuenta lo permite) → confirma y
      reintenta con `confirm_late_load=true`.
    - **Tipos de vehículo** → rechaza una rampa como principal y **exige `trailer`**
      cuando el principal es un tracto camión: manda el par.
+   - **`falta_el_mandante`** → el viaje se cargó sin mandante (backlog antiguo).
+     Reintenta con `mandante=<slug>` del perfil; si no sabes de qué mandante es,
+     pregunta.
+   - **`ruta_sin_mandante`** (trae `route_id`) → la ruta de ese tramo no tiene
+     mandante. No es un problema del recurso: dile al usuario que se lo asigne en
+     el gestor de rutas y reintenta después.
    - Cualquier otro rechazo (característica, capacidad, restricción) → lee el motivo,
      elige otro recurso; no insistas con el mismo.
 
@@ -577,7 +610,7 @@ dato ni dejes la celda en blanco**.
 Para armar el reporte, **una sola llamada** trae todo el día:
 
 ```
-get_trip_status(date=<día>, group_name=<grupo del mandante>,
+get_trip_status(date=<día>, mandante=<slug>,
                 include=["trailer", "observations", "reception"],
                 include_timestamps=True, limit=200)
 ```
@@ -618,7 +651,7 @@ De dónde sale cada dato, con `get_trip_status`:
 
 **Con una sola llamada te alcanza.** `get_trip_status` trae los hitos de
 origen/destino también cuando pides varios códigos (o por `date` /
-`group_name`), así que el reporte completo del día sale de una consulta. No
+`mandante`), así que el reporte completo del día sale de una consulta. No
 consultes viaje por viaje.
 
 - `include_timestamps=False` saca los hitos y ahorra ~40% de la respuesta. Úsalo

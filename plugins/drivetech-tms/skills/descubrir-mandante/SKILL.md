@@ -34,7 +34,7 @@ determinística y que un operador lo pueda leer y corregir.
 manda.** La descripción de memoria siempre omite la columna rara, el caso
 `111111`, la segunda tabla. Pide el archivo/correo de verdad y léelo tú.
 
-Y lo de siempre: **nunca inventes** un cliente, origen, tipo o grupo. Ante duda,
+Y lo de siempre: **nunca inventes** un cliente, origen, tipo o mandante. Ante duda,
 `get_tms_catalog`; si no aparece, pregunta.
 
 ## Requisitos de conexión
@@ -192,8 +192,13 @@ importan y sus trampas:
 - **`origin`.** Puede ser constante, o depender de una columna (como en el ejemplo, que
   el origen sale del tipo de camión + la patente). Si ves una regla, propónla; si
   no, pregunta el origen por defecto.
-- **Constantes** — `type`, `group_name`, `items`, origen por defecto. Suelen ser
-  fijas para toda la operación.
+- **Constantes** — `type`, `items`, origen por defecto. Suelen ser fijas para toda
+  la operación.
+- **`mandante`** — siempre el `slug` de este perfil, en todos los viajes. Escríbelo
+  en el mapeo como una constante más. **No mapees `group_name`**: el grupo de
+  vehículos es cómo cada empresa organiza su flota (por área, por turno) y no dice
+  para quién es el viaje. Un camión puede servir a varios mandantes. Tampoco
+  confundas el mandante con el `client`, que es el destino.
 - **`observations`, `order_number`** — trazabilidad y datos que el operador
   quiera ver (patente de referencia, etc.).
 
@@ -208,8 +213,8 @@ Antes de dar por bueno el mapeo, resuelve los nombres reales con
 
 - Toma los códigos de cliente/destino de la muestra y búscalos. Usa el `code` y
   `name` que devuelva la plataforma, no los del archivo.
-- Verifica que el `origin`, el `type` y el `group_name` que propusiste **existan**
-  tal como los escribiste.
+- Verifica que el `origin` y el `type` que propusiste **existan** tal como los
+  escribiste.
 - Contrasta cualquier token de tipo/característica contra `vehicle_skills` (con su
   nombre exacto del catálogo) y confirma `skills_enabled` para saber si es
   obligatorio.
@@ -224,7 +229,10 @@ Valida el mapeo con datos reales, en chico:
 
 1. Arma **1–2 viajes** de la muestra y llama a `create_backlog_trips` sin
    `confirmation_token`: esa llamada solo simula, no carga nada. Revisa que la
-   clasificación quede como esperas.
+   clasificación quede como esperas. Si la cuenta define la ruta por mandante, la
+   simulación también te dice si a algún tramo le falta ruta de este mandante o si
+   la ruta que existe **no tiene mandante** (`field="route"` con `route_id`):
+   anótalo como duda para el usuario; no cambies el mandante para que pase.
 2. Si el mandante **ya tiene viajes cargados** en la plataforma (onboarding de
    algo que hoy se hace a mano), compara tu resultado contra uno real ya
    existente: `code`, `origin`, `skills_required` y sobre todo la **hora

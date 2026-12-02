@@ -19,6 +19,7 @@ para todos.
 | | |
 |---|---|
 | **Nombre en el TMS** | Ferremax |
+| **Slug** | `ferremax` — va en el campo `mandante` de cada viaje |
 | **Razón social** | Comercial Ferremax S.A. |
 | **RUT** | 76543210-9 |
 | **Otros nombres con que aparece** | "Ferremax Retail" en sus correos; "CD Ferremax Pudahuel" en los documentos del centro de distribución |
@@ -63,7 +64,7 @@ tipo de camión (TIPO-A y TIPO-B): procésalas juntas, no son cosas distintas.
 | `Tipo camion` + `Patente rampla` | `origin` | regla de origen (§5). |
 | `Patente rampla` (AABB11) | `observations` | **solo la patente, sin prefijo**, incluido `000000`. |
 | — | `type` | constante **"Full"**. |
-| — | `group_name` | constante **"RETAIL"**. |
+| — | `mandante` | constante **`ferremax`** (el slug de este perfil). Siempre. |
 | — | `items` | constante `[{ "sku": "01", "qty": 1, "description": "Viaje" }]`. |
 
 `Empresa`, `Retorno` y `Vent.1` **no se usan**: la ventana ya queda reflejada
@@ -78,7 +79,7 @@ Ejemplo de una fila ya mapeada:
   "client": { "code": "T012", "name": "Ferremax Sucursal Norte" },
   "items": [{ "sku": "01", "qty": 1, "description": "Viaje" }],
   "type": "Full",
-  "group_name": "RETAIL",
+  "mandante": "ferremax",
   "origin": "CD01",
   "skills_required": [["TIPO-A"]],
   "observations": "AABB11",
@@ -92,8 +93,9 @@ Ejemplo de una fila ya mapeada:
 devuelva la plataforma (`T012` → "Ferremax Sucursal Norte"). Si un código no
 aparece, es tienda nueva: pregunta, no inventes.
 
-> Los nombres de característica (`TIPO-A`/`TIPO-B`), de origen (`CD01`/`CD02`) y de
-> grupo (`RETAIL`) son de ejemplo. Los reales de tu operación salen del catálogo
+> Los nombres de característica (`TIPO-A`/`TIPO-B`) y de origen (`CD01`/`CD02`) son
+> de ejemplo. No hay `group_name`: el grupo es cómo la empresa organiza su flota,
+> no el mandante. Los reales de tu operación salen del catálogo
 > (`get_tms_catalog`), no de este archivo.
 
 ## 4 · Característica de vehículo — obligatoria
@@ -137,7 +139,7 @@ tipos de camión**:
   Propón ese vehículo y su conductor habitual como default. Excepción:
   `000000` = sin vehículo definido, hay que preguntar cuál usar.
 - **TIPO-A → es una RAMPLA de verdad.** Las ramplas están registradas como
-  vehículos de la faena (patente sin nombre de móvil, varias con la característica
+  vehículos de la empresa (patente sin nombre de móvil, varias con la característica
   TIPO-A), así que es fácil confundirlas con tractos. **No las asignes.**
 
 **Cómo distinguirlos** — no hay lista acá a propósito: la flota cambia. Sácalos

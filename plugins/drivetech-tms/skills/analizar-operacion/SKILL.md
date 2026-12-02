@@ -87,8 +87,8 @@ Dos consecuencias más que valen como regla:
   no lo es.
 - **`get_operation_diagnostics`** — la tool que trae el diagnóstico. Una sección por
   capítulo (`section`: `instrumento`, `operacion`, `conductores`, `configuracion`), con
-  `start_date` y `end_date` opcionales (sin fechas: últimos 60 días), `group_name` para
-  acotar a la faena de un mandante, `origin`, y `min_trips` (por defecto 5) para el
+  `start_date` y `end_date` opcionales (sin fechas: últimos 60 días), `mandante` (el
+  `slug`) para acotar a los viajes de un mandante, `origin`, y `min_trips` (por defecto 5) para el
   corte de la ficha por conductor.
 - **El período**. Si el usuario no lo dice, propón 60 días y confirma: menos que eso
   deja los denominadores demasiado chicos para hablar de un conductor o una geocerca.
@@ -103,7 +103,8 @@ Dos consecuencias más que valen como regla:
    la plantilla de reporte (`extra.reporte_tipo`) —que define **el formato y la marca**
    del informe— y, si ya se corrió antes, la **calibración**.
 2. **De quién es el análisis.** Puede ser de toda la operación o de un mandante. Si es
-   de uno, lee su `spec_md`: ahí están sus particularidades y los ajustes que hace
+   de uno, acota con `mandante=<slug>` —nunca con `group_name`: el grupo es cómo la
+   empresa organiza su flota y no dice para quién fue el viaje— y lee su `spec_md`: ahí están sus particularidades y los ajustes que hace
    distinto (sección "Reporte de status: ajustes"). Un origen donde los camiones
    pernoctan cambia por completo cómo se lee la permanencia.
 3. **¿Hay calibración?** Si no la hay, la primera corrida **no es un informe**: es el

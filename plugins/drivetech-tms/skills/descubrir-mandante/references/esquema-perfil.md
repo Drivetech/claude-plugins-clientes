@@ -158,7 +158,8 @@ Si no hay dudas, escribe "Ninguna" — el silencio se lee como olvido.
 | `skills_required` | Características exigidas. | Lista de listas (`[["S28"]]`). Vacío si la operación no clasifica. |
 | `origin` | Origen del viaje. | Código de origen del catálogo. Puede ser constante o por regla. |
 | `type` | Tipo de viaje. | Constante de la operación (p.ej. "Full"). Debe existir en el catálogo. |
-| `group_name` | Grupo/faena de vehículos. | Constante de la operación. Debe existir en el catálogo. |
+| `mandante` | Mandante del viaje. | **Siempre** el `slug` de este perfil. Con él la plataforma elige la ruta (y su tarifa) y se filtra todo después. Obligatorio en cuentas donde el mandante define la ruta. |
+| `group_name` | Grupo de vehículos. | **No se usa.** El grupo es cómo la empresa organiza su flota (área, turno), no el mandante. Solo si el usuario lo pide explícitamente. |
 | `items` | Ítems del viaje. | Suele ser constante (p.ej. `[{ "sku": "01", "qty": 1, "description": "Viaje" }]`). |
 | `observations` | Texto libre. | Datos de referencia para el operador (patente, notas). |
 

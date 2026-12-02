@@ -67,8 +67,12 @@ puede estar esperando la próxima salida o no haber cumplido la permanencia mín
 
 ## Paso 1 · Panorama del día
 
-Llama `get_trip_status` por `date` (hoy) y/o `group_name`, con
-`include_timestamps=True`. Con eso arma la vista por estado:
+Llama `get_trip_status` por `date` (hoy) y, si el seguimiento es de un mandante,
+`mandante=<slug>` —no `group_name`: el grupo es cómo la empresa organiza su flota,
+y un camión le puede servir a varios mandantes—, con `include_timestamps=True`.
+Cada viaje trae su `mandante` y el resumen, `by_mandante`. Los viajes que vengan
+**sin mandante** son una anomalía de datos en cuentas donde el mandante define la
+ruta: anótalos. Con eso arma la vista por estado:
 
 - **Pendientes / Sin asignar** — cargados que aún no salen.
 - **Asignados** — con conductor/vehículo, aún sin iniciar.
@@ -166,7 +170,7 @@ Según a quién sea (puede ser a los dos):
   **delta del mandante** —la sección "Reporte de status: ajustes" de su `spec_md`,
   que trae solo las diferencias—. Ambos son Markdown opaco: aplícalos literal. Para
   llenarlo, pide el día con
-  `get_trip_status(date=…, group_name=…, include=["trailer","observations","reception"],
+  `get_trip_status(date=…, mandante=<slug>, include=["trailer","observations","reception"],
   include_timestamps=True)`, que en una sola llamada trae hitos, rampla,
   observaciones y formulario de recepción. El `spec_md` manda además cada cuánto se
   reporta y cómo se leen los hitos en esa operación. Déjalo como **borrador** en el

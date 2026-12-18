@@ -176,6 +176,10 @@ Cómo aplicarlo:
   repite: son tramos largos y siempre caen en los mismos. Sacarlos de ahí es
   parte de rotar, pero alguien tiene que quedar disponible para esos viajes en la
   tarde. Cuando propongas sacarlos, adviértelo.
+- **Copiloto: recomendado en los destinos de otra región**, no obligatorio (la
+  marca `copilot_required` está apagada). Propónlo por defecto en esos viajes; si
+  el usuario lo descarta, sale sin él y queda dicho en el resumen. En los demás
+  destinos no lleva.
 
 ## 9 · Comunicación con el mandante
 

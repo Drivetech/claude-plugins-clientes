@@ -463,8 +463,10 @@ en su `summary`:
 - `summary.nota_copiloto` — la explicación en palabras.
 
 Si `requiere_copiloto` **no viene**, el dato es **desconocido**, no "no exige".
-Revisa `copilot_required` de los mandantes en `get_backlog_settings` y, ante la
-duda, propón copiloto.
+Revisa `copilot_required` de los mandantes en `get_backlog_settings`. Si esa
+clave **tampoco viene**, también es desconocido: la plataforma todavía no expone la
+marca. En cualquier duda, propón copiloto y dile al usuario que no pudiste leer si
+el mandante lo exige.
 
 Si lo exige:
 

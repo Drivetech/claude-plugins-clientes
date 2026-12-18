@@ -283,9 +283,10 @@ reglas sean accionables. Cubre al menos:
   de asignación (§8 del perfil). Cada respuesta se escribe distinto:
   - **Siempre** → eso es la marca `copilot_required` del mandante, que hace que la
     plataforma rechace asignar sin copiloto. Mira si ya está prendida
-    (`get_backlog_settings` la trae en cada mandante). Si no lo está, dile al
-    usuario que se prende en la ficha del mandante y que, mientras no se prenda, lo
-    escrito en el perfil no bloquea nada. Escríbelo igual en el perfil.
+    (`get_backlog_settings` la trae en cada mandante; si la clave no viene, no se
+    puede saber desde acá: pídele al usuario que lo revise en la ficha). Si no
+    lo está, dile al usuario que se prende en la ficha del mandante y que,
+    mientras no se prenda, lo escrito en el perfil no bloquea nada. Escríbelo igual en el perfil.
   - **A veces** → pregunta **cuándo**: qué destinos, tramos, horarios o tipos de
     carga lo piden, o si va por defecto y se descarta caso a caso. Escríbelo como
     regla: *"copiloto recomendado en los viajes a regiones; el usuario puede

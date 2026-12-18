@@ -579,8 +579,8 @@ que se propuso, porque las asignaciones cambian durante el día.
      copiloto (§6.1): elige uno asignable y distinto del conductor, y reintenta con
      `copilot`. Si no hay ninguno disponible, díselo al usuario y deja el viaje en
      el backlog.
-   - **Conductor igual al copiloto** → se rechaza en todas las cuentas. Elige otra
-     persona para uno de los dos.
+   - **`copiloto_igual_al_conductor`** → se rechaza en todas las cuentas. Elige
+     otra persona para uno de los dos.
    - Cualquier otro rechazo (característica, capacidad, restricción) → lee el motivo,
      elige otro recurso; no insistas con el mismo.
 

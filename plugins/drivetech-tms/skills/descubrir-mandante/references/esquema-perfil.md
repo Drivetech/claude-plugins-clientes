@@ -108,6 +108,12 @@ por conductor, destinos que no se repiten, rutas dedicadas), cómo se desempata
 entre candidatos, y qué es fijo vs. qué se decide cada día. Lo que no esté
 definido: "preguntar al usuario al asignar" — nunca lo inventes.
 
+Incluye siempre una línea de **copiloto**: *siempre*, *recomendado* (con cuándo, y
+que el usuario puede descartarlo) o *no lleva*. Esta línea **recomienda; no
+bloquea**: lo que hace que la plataforma rechace un viaje sin copiloto es la marca
+`copilot_required` del mandante, que se prende en su ficha y que manda sobre lo que
+diga el perfil. Si el perfil dice *siempre*, la marca tiene que estar prendida.
+
 **9 · Comunicación con el mandante.** Qué se confirma al asignar; si hay reporte
 de avance y cada cuánto; qué se informa ante un atraso; a quién se responde.
 Incluye cómo se leen los hitos en esta operación si tienen una lectura especial

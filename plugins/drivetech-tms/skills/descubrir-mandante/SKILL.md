@@ -263,8 +263,8 @@ vehículos.** No te conformes con una respuesta general: repregunta hasta que la
 reglas sean accionables. Cubre al menos:
 
 > Ten presente que la plataforma ya valida por su cuenta (características,
-> capacidad, cupo/hora del origen y restricciones del recurso), según lo que la
-> cuenta tenga configurado — ver el manual *"qué valida el sistema al planificar
+> capacidad, cupo/hora del origen, restricciones del recurso y, si el mandante
+> tiene la marca, copiloto), según lo que la cuenta tenga configurado — ver el manual *"qué valida el sistema al planificar
 > desde el backlog"*. Eso es piso; esta entrevista captura el **criterio del
 > mandante encima de esas validaciones**.
 
@@ -278,6 +278,20 @@ reglas sean accionables. Cubre al menos:
   tarde)? ¿Ventanas horarias? ¿Qué se asigna primero?
 - **Restricciones.** Tope de viajes por conductor, un conductor que no puede
   repetir cierto destino, rutas dedicadas, incompatibilidades.
+- **Copiloto.** Pregunta si la operación de este mandante exige copiloto
+  **siempre**, **a veces** o **nunca**, y deja la respuesta escrita en el criterio
+  de asignación (§8 del perfil). Cada respuesta se escribe distinto:
+  - **Siempre** → eso es la marca `copilot_required` del mandante, que hace que la
+    plataforma rechace asignar sin copiloto. Mira si ya está prendida
+    (`get_backlog_settings` la trae en cada mandante). Si no lo está, dile al
+    usuario que se prende en la ficha del mandante y que, mientras no se prenda, lo
+    escrito en el perfil no bloquea nada. Escríbelo igual en el perfil.
+  - **A veces** → pregunta **cuándo**: qué destinos, tramos, horarios o tipos de
+    carga lo piden, o si va por defecto y se descarta caso a caso. Escríbelo como
+    regla: *"copiloto recomendado en los viajes a regiones; el usuario puede
+    descartarlo"*. Con eso la skill de carga lo propone por defecto en esos casos.
+  - **Nunca** → escríbelo explícito: *"no lleva copiloto"*. Sin esa línea, la
+    próxima persona no sabe si se preguntó.
 - **Cómo se desempata** entre candidatos que cumplen (rotación, cercanía, carga
   pareja de la semana, afinidad conductor-destino).
 - **Qué es fijo y qué se decide cada día** — para saber qué puede resolver la skill
@@ -454,6 +468,9 @@ dando instrucciones (ver su Paso 9).
   y lo aprendido en operación.
 - **Lo que quedó en duda se escribe** en la sección "Dudas abiertas" del perfil, con
   quién la resuelve. Una duda no escrita se pierde.
+- **Pregunta por el copiloto: siempre, a veces o nunca.** "Siempre" es la marca
+  `copilot_required` del mandante, no solo una línea del perfil; "a veces" va como
+  regla de cuándo; "nunca" se escribe igual.
 - **El reporte se hereda de la empresa.** En el perfil va solo el delta del mandante,
   nunca una copia de la plantilla.
 - **El perfil vive con la skill de carga**, no dentro de esta.

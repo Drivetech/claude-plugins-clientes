@@ -446,12 +446,25 @@ suelto.
 
 Sobre el **copiloto**:
 
-**Antes de proponer, mira si el viaje lo exige.** `get_backlog_settings` trae
-`copilot_required` en cada mandante. Revisa la del mandante del viaje **y la de las
-guías del mismo viaje**: las que comparten `cod_trip`, origen y fecha salen en el
-mismo camión. Basta que una de esas guías sea de un mandante con la marca para que
-el viaje completo vaya con copiloto, y la plataforma rechaza cualquiera de esas
-guías si se asigna sin él.
+**Antes de proponer, mira si el viaje lo exige.** Cuenta el mandante del viaje
+**y el de las guías del mismo viaje**: las que comparten `cod_trip`, origen y fecha
+salen en el mismo camión. Basta que una de esas guías sea de un mandante con la
+marca para que el viaje completo vaya con copiloto, y la plataforma rechaza
+cualquiera de esas guías si se asigna sin él.
+
+No tienes que cruzarlo a mano: `get_assignable_resources(code=…)` ya lo resuelve
+en su `summary`:
+
+- `summary.viaje.requiere_copiloto` — `true` o `false`, contando las guías
+  hermanas.
+- `summary.mandantes_que_exigen_copiloto` — qué mandantes lo exigen y en qué guías
+  (`mandante_name`, `codes`). Úsalo para decirle al usuario **por qué** va con
+  copiloto.
+- `summary.nota_copiloto` — la explicación en palabras.
+
+Si `requiere_copiloto` **no viene**, el dato es **desconocido**, no "no exige".
+Revisa `copilot_required` de los mandantes en `get_backlog_settings` y, ante la
+duda, propón copiloto.
 
 Si lo exige:
 
@@ -575,7 +588,9 @@ que se propuso, porque las asignaciones cambian durante el día.
      mandante. No es un problema del recurso: dile al usuario que se lo asigne en
      el gestor de rutas y reintenta después.
    - **`falta_el_copiloto`** → el mandante del viaje, o el de otra guía del mismo
-     viaje, tiene `copilot_required`. Es una propuesta que debiste armar con
+     viaje, tiene `copilot_required`. Trae `mandante_name` y `dispatch_code`: la
+     guía que lo exige, que puede ser una hermana y no la que estás asignando;
+     díselo así al usuario. Es una propuesta que debiste armar con
      copiloto (§6.1): elige uno asignable y distinto del conductor, y reintenta con
      `copilot`. Si no hay ninguno disponible, díselo al usuario y deja el viaje en
      el backlog.
